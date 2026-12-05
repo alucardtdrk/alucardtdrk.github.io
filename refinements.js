@@ -122,7 +122,7 @@ document.querySelectorAll('.project-case:not([hidden])').forEach(details=>{
   summary.addEventListener('click',event=>{event.preventDefault();setExpanded(!expanded);});
   detailControllers.set(details,setExpanded);
 });
-document.querySelectorAll('a[href="#fluxora-case"],a[href="#knowflow-case"]').forEach(link=>{link.addEventListener('click',()=>{detailControllers.get(document.querySelector(link.hash))(true);});});
+document.querySelectorAll('a[href="#fluxora-case"],a[href="#knowflow-case"],a[href="#habitquest-case"]').forEach(link=>{link.addEventListener('click',()=>{detailControllers.get(document.querySelector(link.hash))(true);});});
 
 const links=[...document.querySelectorAll('body > header nav a')];
 const sections=links.map(link=>document.querySelector(link.hash));
@@ -139,10 +139,28 @@ updateNavigation();
 
 const copyButton=document.querySelector('#copy-email');
 const status=document.querySelector('#copy-status');
+let copyReset;
 copyButton.addEventListener('click',async()=>{
+  clearTimeout(copyReset);
   copyButton.disabled=true;
-  try{await navigator.clipboard.writeText('lucasescouto05@gmail.com');status.textContent='E-mail copiado.';}
-  catch{status.textContent='Não foi possível copiar. Selecione o e-mail acima para copiar manualmente.';}
+  status.textContent='';
+  try {
+    await navigator.clipboard.writeText('lucasescouto05@gmail.com');
+    copyButton.classList.add('is-copied');
+    copyButton.textContent='✓ E-mail copiado';
+    status.classList.add('copy-announcement');
+    status.textContent='E-mail copiado.';
+    copyReset=setTimeout(()=>{
+      copyButton.classList.remove('is-copied');
+      copyButton.textContent='Copiar e-mail';
+      status.textContent='';
+    },2800);
+  } catch {
+    copyButton.classList.remove('is-copied');
+    copyButton.textContent='Copiar e-mail';
+    status.classList.remove('copy-announcement');
+    status.textContent='Não foi possível copiar. Selecione o e-mail acima para copiar manualmente.';
+  }
   finally{copyButton.disabled=false;}
 });
 

@@ -1,0 +1,26 @@
+main > section {
+  border-bottom: 0;
+}
+
+main > .stack-showcase {
+  border-block: 0;
+}
+
+main > #automacoes::before,
+main > #trajetoria::before,
+main > #sobre::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 1px;
+  margin-bottom: 24px;
+  background: #c4a5ff60;
+}
+
+#trajetoria .timeline {
+  border-top: 0;
+}
+
+#trajetoria .timeline + .timeline {
+  border-top: 1px solid color-mix(in srgb, var(--muted) 16%, transparent);
+}

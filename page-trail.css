@@ -1,0 +1,84 @@
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+.page-trail {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  z-index: -1;
+  width: min(100%, 1560px);
+  height: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.page-trail path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.2;
+}
+
+.page-trail .page-trail-progress {
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--page-trail-offset, .91);
+  filter: drop-shadow(0 0 3px #c992ffb0) drop-shadow(0 0 9px #9e59ed75);
+}
+
+.page-trail-led {
+  display: none;
+}
+
+@media (width > 850px) and (prefers-reduced-motion: no-preference) {
+  .page-trail-led[data-lit] { display: block; }
+
+  .page-trail-led {
+    opacity: 0;
+    transition: opacity 240ms ease-out;
+  }
+
+  .page-trail.is-moving .page-trail-led {
+    opacity: 1;
+    transition-duration: 100ms;
+  }
+
+  .page-trail-led .led-halo {
+    fill: #c492ff;
+    opacity: .32;
+    filter: blur(4px);
+    animation: trail-breathe 2.1s ease-in-out infinite alternate;
+  }
+
+  .page-trail-led .led-core {
+    fill: #f3deff;
+    filter: drop-shadow(0 0 3px #dfb2ff);
+  }
+
+  @keyframes trail-breathe {
+    from { opacity: .24; }
+    to { opacity: .67; }
+  }
+}
+
+@media (max-width: 850px) {
+  .page-trail { display: none; }
+}
+
+@media (max-width: 380px) {
+  body > header nav {
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  body > header nav a { padding-inline: 0; }
+  #contato.contact { padding-inline: 16px; }
+  #contato .actions .button { gap: 12px; max-width: 100%; }
+  #contato .actions .button svg { flex: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-trail .page-trail-progress { stroke-dashoffset: 0; }
+}

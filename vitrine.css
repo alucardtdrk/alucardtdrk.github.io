@@ -1,0 +1,203 @@
+.hero-work-stage {
+  display: grid;
+  gap: 10px;
+}
+
+.hero-work-stage a {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  isolation: isolate;
+  background: #171020;
+  border-radius: 15px;
+}
+
+.hero-work-stage span {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  padding: 26px 16px 13px;
+  background: linear-gradient(transparent, #100a19 90%);
+  color: #f1e6ff;
+}
+
+.hero-work-stage img {
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero-work-stage a:is(:hover, :focus-visible) {
+  border-color: #d2adfa;
+  box-shadow: 0 12px 40px #a573e02c;
+}
+
+.project-preview {
+  position: relative;
+  box-shadow: 0 20px 50px #0004, 0 0 32px #9761df14;
+}
+
+.project-preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 #f1dcff55;
+  pointer-events: none;
+}
+
+@media (min-width: 761px) {
+  .hero-work-stage {
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .hero-work-stage a {
+    min-height: 0;
+  }
+
+  .hero-work-stage:has(.hero-work-back:focus-visible) {
+    grid-template-rows: 2fr 1fr;
+  }
+
+  .hero-work-stage:has(.hero-work-front:focus-visible) {
+    grid-template-rows: 1fr 2fr;
+  }
+}
+
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  .hero-work-stage:has(.hero-work-back:hover) {
+    grid-template-rows: 2fr 1fr;
+  }
+
+  .hero-work-stage:has(.hero-work-front:hover) {
+    grid-template-rows: 1fr 2fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero-work-stage a {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-work-stage {
+    transition: grid-template-rows 420ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .actions .button .link-arrow {
+    transition: transform 220ms ease-out;
+  }
+
+  .actions .button:is(:hover, :focus-visible) .link-arrow {
+    transform: translate(2px, -2px);
+  }
+}
+.automation-case .case-category-icon {
+  box-sizing: content-box;
+  padding: 9px;
+  border: 1px solid #c4a5ff35;
+  border-radius: 10px;
+  background: radial-gradient(at top left, #c4a5ff2e, #c4a5ff08);
+}
+
+.automation-case .case-trigger svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border: 1px solid #c4a5ff35;
+  border-radius: 50%;
+  background: #c4a5ff0b;
+}
+
+.automation-case .case-trigger:is(:hover, :focus-visible) svg {
+  background: #c4a5ff24;
+  border-color: #c4a5ff80;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .automation-case .case-trigger svg {
+    transition: transform 220ms ease, background-color 220ms ease, border-color 220ms ease;
+  }
+
+  .automation-case .case-trigger:is(:hover, :focus-visible) svg {
+    transform: translateX(2px);
+  }
+}
+#contato.contact {
+  margin-block: 34px 12px;
+  padding: clamp(24px, 5vw, 64px);
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 0 0, #a878e926, transparent 70%), #ffffff04;
+  box-shadow: inset 0 1px 0 #d5b6ff30;
+}
+
+#contato .email-contact {
+  overflow-wrap: anywhere;
+}
+
+#contato .button.primary {
+  box-shadow: 0 8px 24px #8056cb3d;
+}
+
+
+
+
+#copy-email {
+  min-inline-size: 142px;
+}
+
+#copy-email.is-copied {
+  background: #c4a5ff26;
+  border-color: #c4a5ff87;
+  color: #f3e8ff;
+}
+
+#copy-status:empty {
+  margin: 0;
+  position: absolute;
+}
+
+#copy-status.copy-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero::before {
+  background:
+    radial-gradient(ellipse 46% 52% at 66% 44%, #7345be48, transparent 80%),
+    radial-gradient(ellipse 36% 40% at 37% 53%, #a75dc326, transparent 82%);
+}
+
+.hero::after {
+  background:
+    radial-gradient(ellipse 45% 53% at 74% 59%, #8756d54d, transparent 80%),
+    radial-gradient(ellipse 37% 48% at 42% 39%, #6c47b52b, transparent 82%);
+  opacity: .25;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero::after {
+    animation: hero-gradient-cycle 15s ease-in-out infinite;
+  }
+}
+
+@keyframes hero-gradient-cycle {
+  0%, 100% { opacity: .25; }
+  50% { opacity: .82; }
+}

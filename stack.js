@@ -7,7 +7,17 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   scene.tabIndex = 0;
   scene.setAttribute('aria-label', 'Tecnologias. Arraste para girar ou use as setas do teclado.');
   let angle = 0, pointer = null, startX = 0, startY = 0, startAngle = 0, controlled = false;
+  let glide = null, resumeTimer = 0;
+  let lastX = 0, lastMove = 0, velocity = 0;
+  let glideStart = 0, glideTarget = 0;
   function takeControl() {
+    clearTimeout(resumeTimer);
+    if (glide) {
+      angle = glideStart + (glideTarget - glideStart) * (glide.effect.getComputedTiming().progress ?? 0);
+      glide.cancel();
+      glide = null;
+      render();
+    }
     if (controlled) return;
     controlled = true;
     const animation = ring.getAnimations()[0];
@@ -17,14 +27,32 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   }
   function render() {
     ring.style.transform = `rotateX(-8deg) rotateY(${angle}deg)`;
+    ring.style.setProperty("--orbit-angle", `${angle}deg`);
+  }
+  function glideTo(target, duration, resumeAfter = false) {
+    glideStart = angle;
+    glideTarget = target;
+    glide = ring.animate([
+      {transform: `rotateX(-8deg) rotateY(${angle}deg)`, "--orbit-angle": `${angle}deg`},
+      {transform: `rotateX(-8deg) rotateY(${target}deg)`, "--orbit-angle": `${target}deg`}
+    ], {duration, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'forwards'});
+    glide.onfinish = () => {
+      angle = target;
+      render();
+      glide.cancel();
+      glide = null;
+      if (resumeAfter) resumeTimer = setTimeout(() => resumeRotation(true), 1100);
+    };
   }
   resumeRotation = (preserveDrag = false) => {
+    takeControl();
     const time = ((angle % 360 + 360) % 360) / 360 * 32000;
     controlled = false;
     pointer = null;
     dragged = preserveDrag && dragged;
     ring.style.animation = '';
     ring.style.transform = '';
+    ring.style.removeProperty('--orbit-angle');
     const animation = ring.getAnimations()[0];
     if (animation) animation.currentTime = time;
   };
@@ -32,6 +60,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (!event.isPrimary || event.button !== 0) return;
     takeControl();
     pointer = event.pointerId; startX = event.clientX; startY = event.clientY; startAngle = angle;
+    lastX = startX; lastMove = event.timeStamp; velocity = 0;
     dragged = false;
   });
   scene.addEventListener('pointermove', event => {
@@ -43,6 +72,12 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       scene.setPointerCapture(pointer);
     }
     scene.classList.add('dragging');
+    if (event.timeStamp > lastMove) {
+      const speed = (event.clientX - lastX) / (event.timeStamp - lastMove);
+      velocity = velocity * .4 + speed * .6;
+    }
+    lastX = event.clientX;
+    lastMove = event.timeStamp;
     angle = startAngle + (event.clientX - startX) * .4;
     render();
   });
@@ -50,23 +85,33 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (event.pointerId !== pointer) return;
     pointer = null;
     scene.classList.remove('dragging');
-    resumeRotation(true);
+    if (!dragged || event.type !== 'pointerup') {
+      resumeRotation(true);
+      return;
+    }
+    const momentum = event.timeStamp - lastMove < 100
+      ? Math.max(-cardStep * 2, Math.min(cardStep * 2, velocity * 100))
+      : 0;
+    const target = Math.round((angle + momentum) / cardStep) * cardStep;
+    glideTo(target, 720, true);
   }
   scene.addEventListener('pointerup', release);
   scene.addEventListener('pointercancel', release);
   scene.addEventListener('lostpointercapture', event => { if (event.target === scene) release(event); });
   scene.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-    event.preventDefault(); takeControl();
-    angle += event.key === 'ArrowRight' ? -cardStep : cardStep;
-    render();
+    event.preventDefault();
+    const pendingTarget = glide ? glideTarget : null;
+    takeControl();
+    const current = pendingTarget ?? Math.round(angle / cardStep) * cardStep;
+    glideTo(current + (event.key === 'ArrowRight' ? -cardStep : cardStep), 420);
   });
   scene.addEventListener('focusin', event => {
     const card = event.target.closest('.stack-card');
     if (!card || pointer !== null || !card.matches(':focus-visible')) return;
     takeControl();
-    angle = -Number(card.style.getPropertyValue('--index')) * cardStep;
-    render();
+    const front = -Number(card.style.getPropertyValue('--index')) * cardStep;
+    glideTo(front + 360 * Math.round((angle - front) / 360), 420);
   });
 }
 
@@ -87,9 +132,25 @@ dialog.className = 'skill-dialog';
 dialog.setAttribute('aria-labelledby', 'skill-name');
 dialog.innerHTML = '<button type="button" class="skill-close" aria-label="Fechar detalhes">×</button><img class="skill-icon" alt="" width="58" height="58"><div class="eyebrow">Tecnologia na prática</div><h2 id="skill-name"></h2><h3 class="skill-subtitle"></h3><p class="skill-description"></p><ul class="skill-topics"></ul><a class="button skill-project" target="_blank" rel="noopener noreferrer"></a>';
 document.body.append(dialog);
-dialog.querySelector('.skill-close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', event => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } });
+function closeSkill() {
+  if (!dialog.open || dialog.classList.contains('skill-closing')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    dialog.close();
+    return;
+  }
+  dialog.classList.add('skill-closing');
+  const exit = dialog.getAnimations().find(animation => animation.animationName === 'skill-exit');
+  if (exit) exit.finished.then(() => dialog.close(), () => dialog.close());
+  else dialog.close();
+}
+dialog.querySelector('.skill-close').addEventListener('click', closeSkill);
+dialog.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeSkill();
+});
+dialog.addEventListener('click', event => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeSkill(); } });
 dialog.addEventListener('close', () => {
+  dialog.classList.remove('skill-closing');
   document.body.classList.remove('skill-open');
   resumeRotation();
 });

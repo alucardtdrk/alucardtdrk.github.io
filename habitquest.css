@@ -1,0 +1,20 @@
+.habitquest .habit-visual {
+  container-type: inline-size;
+  position: relative;
+  min-height: 270px;
+  padding: 18px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at top right, #392954, #16141c 70%);
+  color: #f3f0f8;
+}
+.habitquest .browser-label { display: flex; justify-content: space-between; font-size: 13px; }
+.habitquest .browser-label span { color: #d2baff; font: 10px monospace; }
+.habitquest .habit-heading { margin-top: 12px; font-size: clamp(20px, 7cqw, 34px); line-height: 1.1; }
+.habitquest .habit-heading em { color: #c4a5ff; font-family: Georgia, serif; }
+.habitquest .routine { margin: 16px 4px 22px; padding: 12px 15px; background: #ece7db; color: #342d3c; border-radius: 6px; box-shadow: 6px 6px #bba0f344; }
+.habitquest .routine-title { font: italic 19px Georgia, serif; }
+.habitquest .routine p { color: #605767; margin: 5px 0; font-size: 10px; }
+.habitquest .routine > div + div { border-top: 1px solid #342d3c25; padding-block: 5px; font-size: 11px; }
+.habitquest .routine span { float: right; }
+.habitquest .visual-note { position: absolute; bottom: 8px; left: 18px; color: #d7cdde; font-size: 9px; }

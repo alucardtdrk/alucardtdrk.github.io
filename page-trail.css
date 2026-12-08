@@ -5,11 +5,11 @@ body {
 
 .page-trail {
   position: absolute;
-  inset: 0 auto auto 50%;
+  inset: 0 0 auto;
   z-index: -1;
   width: min(100%, 1560px);
   height: 100%;
-  transform: translateX(-50%);
+  margin-inline: auto;
   pointer-events: none;
 }
 

@@ -1,5 +1,5 @@
 try {
-  await import('./glass.js?v=replay-button');
+  await import('./glass.js?v=no-return-flash');
 } catch (error) {
   console.warn('Modo estático ativado: não foi possível carregar o vidro.', error);
 } finally {

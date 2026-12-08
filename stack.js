@@ -1,3 +1,5 @@
+const english = document.documentElement.lang === 'en';
+const tr = (pt, en) => english ? en : pt;
 const scene = document.querySelector('.stack-scene');
 const ring = scene.querySelector('.stack-ring');
 const cardStep = 360 / scene.querySelectorAll('.stack-card').length;
@@ -5,7 +7,7 @@ let dragged = false;
 let resumeRotation = (preserveDrag = false) => {};
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   scene.tabIndex = 0;
-  scene.setAttribute('aria-label', 'Tecnologias. Arraste para girar ou use as setas do teclado.');
+  scene.setAttribute('aria-label', tr('Tecnologias. Arraste para girar ou use as setas do teclado.','Technologies. Drag to rotate or use the arrow keys.'));
   let angle = 0, pointer = null, startX = 0, startY = 0, startAngle = 0, controlled = false;
   let glide = null, resumeTimer = 0;
   let lastX = 0, lastMove = 0, velocity = 0;
@@ -127,10 +129,23 @@ const details = {
   Git: ['Evolução do código com histórico', 'Utilizo Git no versionamento dos meus projetos e tenho formação complementar em Git e GitHub pela Rocketseat.', ['Versionamento', 'Histórico de alterações', 'Organização dos projetos'], 'Meus repositórios', 'https://github.com/alucardtdrk?tab=repositories'],
   GitHub: ['Projetos que mostram minha evolução', 'Mantenho projetos públicos no GitHub como parte da minha evolução em desenvolvimento, incluindo o Fluxora e a API RESTful.', ['Repositórios públicos', 'Documentação dos projetos', 'Compartilhamento de código'], 'Conhecer meu GitHub', 'https://github.com/alucardtdrk']
 };
+const englishDetails = {
+  JavaScript: ['The foundation of my integrations', 'I use JavaScript in web applications, APIs and automation to connect operational needs with software logic.', ['Data processing', 'Systems integration', 'Web development'], 'RESTful API project'],
+  'Node.js': ['Server-side business logic', 'I use Node.js for REST APIs and integrations. The RESTful project applies Express routes to user management.', ['REST APIs', 'Express', 'CRUD operations'], 'RESTful API project'],
+  TypeScript: ['Clear contracts in code', 'Fluxora uses TypeScript across its interface and server integration for monitoring n8n.', ['Types', 'Interface and API integration', 'Code organization'], 'Fluxora'],
+  n8n: ['Connected workflows', 'I use n8n in financial and operational workflows, API integrations and webhooks.', ['Billing and bank reconciliation', 'Onboarding and offboarding', 'Pipefy and Conta Azul'], 'Fluxora'],
+  React: ['Interfaces for operations', 'React is used in Fluxora to present the workflow catalog and execution history.', ['UI components', 'Operational data', 'Loading and empty states'], 'Fluxora'],
+  'Next.js': ['Full-stack applications', 'I used Next.js for room bookings and third-party password resets.', ['Server routes', 'Google authentication', 'n8n integration'], null],
+  'Firebase / Firestore': ['Reservation state', 'Firestore stores room reservation state for confirmations and cancellations.', ['Data persistence', 'Firebase Admin', 'n8n integration'], null],
+  PostgreSQL: ['Relational data', 'PostgreSQL is part of my database toolkit for development and systems integration.', ['Relational databases', 'Data organization', 'Software development'], null],
+  Git: ['Version history', 'I use Git to version my projects and completed complementary Git and GitHub training.', ['Version control', 'Change history', 'Project organization'], 'My repositories'],
+  GitHub: ['Public projects', 'I keep public projects on GitHub, including Fluxora and the RESTful API.', ['Open repositories', 'Documentation', 'Code sharing'], 'View my GitHub']
+};
+
 const dialog = document.createElement('dialog');
 dialog.className = 'skill-dialog';
 dialog.setAttribute('aria-labelledby', 'skill-name');
-dialog.innerHTML = '<button type="button" class="skill-close" aria-label="Fechar detalhes">×</button><img class="skill-icon" alt="" width="58" height="58"><div class="eyebrow">Tecnologia na prática</div><h2 id="skill-name"></h2><h3 class="skill-subtitle"></h3><p class="skill-description"></p><ul class="skill-topics"></ul><a class="button skill-project" target="_blank" rel="noopener noreferrer"></a>';
+dialog.innerHTML = '<button type="button" class="skill-close" aria-label="' + tr('Fechar detalhes','Close details') + '">×</button><span class="skill-icon" aria-hidden="true"></span><div class="eyebrow">' + tr('Tecnologia na prática','Technology in practice') + '</div><h2 id="skill-name"></h2><h3 class="skill-subtitle"></h3><p class="skill-description"></p><ul class="skill-topics"></ul><a class="button skill-project" target="_blank" rel="noopener noreferrer"></a>';
 document.body.append(dialog);
 function closeSkill() {
   if (!dialog.open || dialog.classList.contains('skill-closing')) return;
@@ -158,7 +173,8 @@ scene.addEventListener('click', event => {
   const card = event.target.closest('.stack-card');
   if (!card || (dragged && event.detail !== 0)) return;
   const name = card.querySelector('span').textContent;
-  const [subtitle, description, topics, label, url] = details[name];
+  const [subtitle, description, topics, label] = english ? englishDetails[name] : details[name];
+  const url = details[name][4];
   const icon = card.querySelector('.stack-icon').cloneNode(true);
   icon.setAttribute('class', 'skill-icon');
   icon.setAttribute('width', '58');

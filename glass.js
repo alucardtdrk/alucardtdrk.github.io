@@ -1,6 +1,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/environments/RoomEnvironment.js';
 
+const english = document.documentElement.lang === 'en';
+const tr = (pt, en) => english ? en : pt;
+const showPortfolio = document.documentElement.dataset.portfolioReturn === 'true';
 // The original HTML remains the fallback if WebGL or the CDN is unavailable.
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   await document.fonts.ready;
@@ -9,7 +12,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 async function start() {
 
   const renderer = new THREE.WebGLRenderer({alpha:true,antialias:true});
-  const brand = new Image(); brand.src = "brand.webp"; await brand.decode();
+  const brand = new Image(); brand.src = new URL("brand.webp", import.meta.url).href; await brand.decode();
   if (document.documentElement.dataset.glassFallback === 'true') { renderer.dispose(); return; }
   const githubMark = new Path2D('M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12');
   renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio,1.5),2));
@@ -23,10 +26,10 @@ async function start() {
   const key=new THREE.DirectionalLight(0xcbd9ff,3); key.position.set(-500,600,900);scene.add(key);
   const fill=new THREE.PointLight(0x7950ef,18000,2500);fill.position.set(450,-100,700);scene.add(fill);
   const group=new THREE.Group();scene.add(group);
-  const stage=document.createElement('div');stage.id='glass-stage';stage.setAttribute('aria-label','Apresentação interativa em vidro');stage.append(renderer.domElement);document.body.append(stage);
-  const back=document.createElement('button');back.id='glass-back';back.setAttribute('aria-label','Rever abertura');back.title='Rever abertura';back.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6"/></svg><span>Rever abertura</span>';document.querySelector('body > header').append(back);
-  let W,H,bw,bh,pw,ph,navH,scale,portrait,pieces=[],texture,open=false,target=0,progress=1,last=performance.now(),geometryTime=0,hover=-1,active=false;
-  let transitionStart=performance.now(),transitionFrom=1,transitioning=true,destination='#projetos';
+  const stage=document.createElement('div');stage.id='glass-stage';stage.setAttribute('aria-label',tr('Apresentação interativa em vidro','Interactive glass introduction'));stage.append(renderer.domElement);document.body.append(stage);
+  const back=document.createElement('button');back.id='glass-back';back.setAttribute('aria-label',tr('Rever abertura','Replay introduction'));back.title=tr('Rever abertura','Replay introduction');back.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6"/></svg><span>'+tr('Rever abertura','Replay introduction')+'</span>';document.querySelector('body > header').append(back);
+  let W,H,bw,bh,pw,ph,navH,scale,portrait,pieces=[],texture,open=showPortfolio,target=showPortfolio?1:0,progress=1,last=performance.now(),geometryTime=0,hover=-1,active=false;
+  let transitionStart=performance.now(),transitionFrom=1,transitioning=!showPortfolio,destination='#projetos';
   const pointer=new THREE.Vector2(2,2),ray=new THREE.Raycaster(),cursor=new THREE.Vector3();
   const glow={value:new THREE.Vector3(10000,10000,0)},glowAmount={value:0};
   const baseMaterial=new THREE.MeshPhysicalMaterial({color:0x17131f,roughness:.36,clearcoat:.7,clearcoatRoughness:.12,specularIntensity:.7,iridescence:.55,iridescenceIOR:1.3,iridescenceThicknessRange:[250,650],envMapIntensity:1});
@@ -73,17 +76,19 @@ async function start() {
     const c=document.createElement('canvas'),dpr=Math.min(3,renderer.capabilities.maxTextureSize/Math.max(bw,bh));c.width=Math.round(bw*dpr);c.height=Math.round(bh*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);
     const pad=portrait?26:Math.max(45,bw*.045),top=navH+14,fs=portrait?Math.min(bw*.125,ph*.16):Math.min(bw*.078,ph*.20),hy=top+ph*.26;
     const logoSize=Math.min(navH-12,68);x.drawImage(brand,pad-8,(navH-logoSize)/2,logoSize,logoSize);
-    x.font='12px Inter, Arial';x.fillStyle='#c6bfd1';x.textBaseline='middle';x.fillText('Projetos',bw-pad-230,navH/2);x.fillText('Sobre',bw-pad-135,navH/2);x.fillText('Contato',bw-pad-65,navH/2);
-    x.font=`${Math.max(10,11*scale)}px Inter, Arial`;x.fillStyle='#bba4df';x.fillText('N8N  /  INTEGRAÇÕES  /  DESENVOLVIMENTO',pad,top+ph*.135);
-    x.textBaseline='top';x.font=`500 ${fs}px Inter, Arial`;const gradient=x.createLinearGradient(0,hy,0,hy+fs*2);gradient.addColorStop(0,'#f2edf9');gradient.addColorStop(1,'#bda2ed');x.fillStyle=gradient;x.fillText('Do processo',pad,hy);x.fillText('à solução.',pad,hy+fs*.99);
+    x.font='12px Inter, Arial';x.fillStyle='#c6bfd1';x.textBaseline='middle';x.fillText(tr('Projetos','Projects'),bw-pad-230,navH/2);x.fillText(tr('Sobre','About'),bw-pad-135,navH/2);x.fillText(tr('Contato','Contact'),bw-pad-65,navH/2);
+    x.font=`${Math.max(10,11*scale)}px Inter, Arial`;x.fillStyle='#bba4df';x.fillText(tr('DESENVOLVEDOR FULL STACK','FULL-STACK DEVELOPER'),pad,top+ph*.135);
+    x.textBaseline='top';x.font=`500 ${fs}px Inter, Arial`;const gradient=x.createLinearGradient(0,hy,0,hy+fs*2);gradient.addColorStop(0,'#f2edf9');gradient.addColorStop(1,'#bda2ed');x.fillStyle=gradient;x.fillText(tr('Do processo','From process'),pad,hy);x.fillText(tr('à solução.','to solution.'),pad,hy+fs*.99);
     const sy=hy+fs*2.3,small=portrait?13:Math.max(14,17*scale);x.font=`${small}px Inter, Arial`;x.fillStyle='#b7b0c2';
-    const lines=portrait?['Sou Lucas Escouto. Conecto sistemas,','desenvolvo ferramentas e automatizo','processos com n8n e JavaScript.']:['Sou Lucas Escouto. Conecto sistemas, desenvolvo ferramentas','e transformo processos de negócio com n8n e JavaScript.'];
+    const lines=english
+      ? (portrait ? ['I’m Lucas Escouto, a full-stack developer.', 'I build web applications from interface', 'to server.'] : ['I’m Lucas Escouto, a full-stack developer.', 'I build web applications from interface to server.'])
+      : (portrait ? ['Sou Lucas Escouto, desenvolvedor full stack.', 'Construo aplicações web da interface', 'ao servidor.'] : ['Sou Lucas Escouto, desenvolvedor full stack.', 'Construo aplicações web da interface ao servidor.']);
     lines.forEach((l,i)=>x.fillText(l,pad,sy+i*small*1.6));
     const by=sy+lines.length*small*1.6+28,buttonW=portrait?170:190,buttonH=42;
-    x.fillStyle='#2864e8';x.beginPath();x.roundRect(pad,by,buttonW,buttonH,6);x.fill();x.fillStyle='#fff';x.font='13px Inter, Arial';x.textBaseline='middle';const label='Explorar meus projetos',labelSize=Math.min(13,13*(buttonW-48)/x.measureText(label).width);x.font=`${labelSize}px Inter, Arial`;x.fillText(label,pad+16,by+21);x.save();x.strokeStyle='#fff';x.lineWidth=1.5;x.lineCap='round';x.lineJoin='round';const arrowX=pad+buttonW-20,arrowY=by+21;x.beginPath();x.moveTo(arrowX-6,arrowY);x.lineTo(arrowX+4,arrowY);x.moveTo(arrowX,arrowY-4);x.lineTo(arrowX+4,arrowY);x.lineTo(arrowX,arrowY+4);x.stroke();x.restore();x.font='13px Inter, Arial';x.fillStyle='#c9bedc';x.fillText('GitHub',pad+buttonW+23,by+21);x.save();x.translate(pad+buttonW+77,by+13);x.scale(16/24,16/24);x.fill(githubMark);x.restore();
-    x.font='10px Inter, Arial';x.fillStyle='#82778e';x.fillText('Lucas Escouto · Desenvolvimento & automação',pad,bh-26);if(!portrait)x.fillText('MOVA O CURSOR · EXPLORE AS CONEXÕES',bw-pad-245,bh-26);
-    const links=[['Projetos','#projetos',bw-pad-245,navH/2-20,80,40],['Sobre','#sobre',bw-pad-150,navH/2-20,70,40],['Contato','#contato',bw-pad-75,navH/2-20,85,40],['Explorar meus projetos','#projetos',pad,by,buttonW,buttonH],['GitHub','https://github.com/alucardtdrk',pad+buttonW+16,by,90,buttonH]];
-    const html=`<h1 style="left:${pad}px;top:${hy}px;font-size:${fs}px">Do processo<br>à solução.</h1><p style="left:${pad}px;top:${sy}px;font-size:${small}px">${lines.join('<br>')}</p>`+links.map(([label,url,l,t,w,h])=>`<a href="${url}" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px">${label}</a>`).join('');
+    x.fillStyle='#2864e8';x.beginPath();x.roundRect(pad,by,buttonW,buttonH,6);x.fill();x.fillStyle='#fff';x.font='13px Inter, Arial';x.textBaseline='middle';const label=tr('Explorar meus projetos','Explore my projects'),labelSize=Math.min(13,13*(buttonW-48)/x.measureText(label).width);x.font=`${labelSize}px Inter, Arial`;x.fillText(label,pad+16,by+21);x.save();x.strokeStyle='#fff';x.lineWidth=1.5;x.lineCap='round';x.lineJoin='round';const arrowX=pad+buttonW-20,arrowY=by+21;x.beginPath();x.moveTo(arrowX-6,arrowY);x.lineTo(arrowX+4,arrowY);x.moveTo(arrowX,arrowY-4);x.lineTo(arrowX+4,arrowY);x.lineTo(arrowX,arrowY+4);x.stroke();x.restore();x.font='13px Inter, Arial';x.fillStyle='#c9bedc';x.fillText('GitHub',pad+buttonW+23,by+21);x.save();x.translate(pad+buttonW+77,by+13);x.scale(16/24,16/24);x.fill(githubMark);x.restore();
+    x.font='10px Inter, Arial';x.fillStyle='#82778e';x.fillText(tr('Lucas Escouto · Desenvolvimento & automação','Lucas Escouto · Full-stack development'),pad,bh-26);if(!portrait)x.fillText(tr('MOVA O CURSOR · EXPLORE AS CONEXÕES','MOVE THE POINTER · EXPLORE THE CONNECTIONS'),bw-pad-245,bh-26);
+    const links=[[tr('Projetos','Projects'),'#projetos',bw-pad-245,navH/2-20,80,40],[tr('Sobre','About'),'#sobre',bw-pad-150,navH/2-20,70,40],[tr('Contato','Contact'),'#contato',bw-pad-75,navH/2-20,85,40],[label,'#projetos',pad,by,buttonW,buttonH],['GitHub','https://github.com/alucardtdrk',pad+buttonW+16,by,90,buttonH]];
+    const html=`<h1 style="left:${pad}px;top:${hy}px;font-size:${fs}px">${tr('Do processo','From process')}<br>${tr('à solução.','to solution.')}</h1><p style="left:${pad}px;top:${sy}px;font-size:${small}px">${lines.join('<br>')}</p>`+links.map(([label,url,l,t,w,h])=>`<a href="${url}" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px">${label}</a>`).join('');
     return {canvas:c,html};
   }
   function resize() {
@@ -117,15 +122,16 @@ async function start() {
   }
   back.onclick=()=>{
     if(transitioning)return;
+    document.body.classList.add('glass-replayed');
     open=false;target=0;transitionFrom=progress;transitionStart=performance.now();transitioning=true;stage.inert=true;active=false;
     window.scrollTo({top:0,behavior:'instant'});document.body.classList.remove('glass-open');last=performance.now();renderer.setAnimationLoop(animate);
   };
-  document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();reveal('#projetos');});
   window.addEventListener('resize',resize);
   window.addEventListener('pointermove',e=>{active=e.pointerType!=='touch';pointer.set(e.clientX/W*2-1,1-e.clientY/H*2);});
   document.documentElement.addEventListener('pointerleave',()=>{active=false;pointer.set(2,2);});
   renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.setAnimationLoop(null);document.body.classList.remove('glass-ready','glass-open');stage.remove();back.remove();});
   resize();document.body.classList.add('glass-ready');
+  if(showPortfolio){document.body.classList.add('glass-open');stage.inert=true;pieces.forEach(piece=>{piece.dom.hidden=true;});}
   function animate(now) {
     const dt=Math.min((now-last)/1000,.04);last=now;if(document.hidden)return;
     if(transitioning){
@@ -162,5 +168,5 @@ async function start() {
     });
     renderer.render(scene,camera);
   }
-  renderer.setAnimationLoop(animate);
+  if (!showPortfolio) renderer.setAnimationLoop(animate);
 }

@@ -1,4 +1,5 @@
-const projectDetails=document.querySelector('#fluxora-case');
+const english = document.documentElement.lang === 'en';
+const tr = (pt, en) => english ? en : pt;
 const detailControllers=new Map();
 const automationCards=[...document.querySelectorAll('.automation-case')];
 const categoryIcons={
@@ -11,8 +12,9 @@ const categoryIcons={
   'ORQUESTRAÇÃO':'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6m-6 4h6m-6 4h3"/>',
   'ANÁLISE DE DADOS':'<path d="M4 3v18h17M8 16l4-5 4 2 5-8"/>'
 };
+const englishCategories = {'AGENDAMENTO':'SCHEDULING','OBSERVABILIDADE':'OBSERVABILITY','AUTOSSERVIÇO':'SELF-SERVICE','SUPORTE INTERNO':'INTERNAL SUPPORT','GESTÃO DE ACESSOS':'ACCESS MANAGEMENT','COLABORADORES':'EMPLOYEE LIFECYCLE','ORQUESTRAÇÃO':'ORCHESTRATION','ANÁLISE DE DADOS':'DATA ANALYSIS'};
 const cardEffects=matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-const revealObserver=cardEffects.matches&&'IntersectionObserver' in window?new IntersectionObserver(entries=>{
+const revealObserver=!document.documentElement.dataset.portfolioReturn&&cardEffects.matches&&'IntersectionObserver' in window?new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
     if(!entry.isIntersecting)return;
     entry.target.classList.add('case-revealed');
@@ -21,7 +23,7 @@ const revealObserver=cardEffects.matches&&'IntersectionObserver' in window?new I
 },{threshold:.08,rootMargin:'0px 0px -24px 0px'}):null;
 document.querySelectorAll('.project').forEach(card=>{
   const label=card.querySelector('.number');
-  const category=Object.keys(categoryIcons).find(key=>label.textContent.includes(key));
+  const category=Object.keys(categoryIcons).find(key=>label.textContent.includes(tr(key,englishCategories[key])));
   if(category)label.insertAdjacentHTML('afterbegin','<svg class="case-category-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+categoryIcons[category]+'</svg>');
   card.addEventListener('pointermove',event=>{
     if(event.pointerType!=='mouse'||!cardEffects.matches)return;
@@ -39,7 +41,7 @@ if(typeof HTMLDialogElement!=='undefined'&&HTMLDialogElement.prototype.showModal
   panel.className='automation-dialog';
   panel.id='automation-dialog';
   panel.setAttribute('aria-labelledby','automation-title');
-  panel.innerHTML='<header class="automation-dialog-header"><span class="eyebrow">Por dentro da automação</span><button type="button" class="automation-close" aria-label="Fechar detalhes da automação" autofocus>×</button></header><div class="automation-dialog-body"><div class="number automation-category"></div><h2 id="automation-title"></h2><p class="automation-description"></p><div class="automation-context"></div><div class="automation-content"></div></div>';
+  panel.innerHTML='<header class="automation-dialog-header"><span class="eyebrow">' + tr('Por dentro da automação','Inside the automation') + '</span><button type="button" class="automation-close" aria-label="' + tr('Fechar detalhes da automação','Close automation details') + '" autofocus>×</button></header><div class="automation-dialog-body"><div class="number automation-category"></div><h2 id="automation-title"></h2><p class="automation-description"></p><div class="automation-context"></div><div class="automation-content"></div></div>';
   document.body.append(panel);
   let opener=null;
   let closing=false;
@@ -71,8 +73,8 @@ if(typeof HTMLDialogElement!=='undefined'&&HTMLDialogElement.prototype.showModal
     trigger.className='case-trigger';
     trigger.setAttribute('aria-haspopup','dialog');
     trigger.setAttribute('aria-controls',panel.id);
-    trigger.setAttribute('aria-label','Ver como funciona: '+card.querySelector('h3').textContent);
-    trigger.innerHTML='Ver como funciona <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16M7 9h4M7 13h3"/></svg>';
+    trigger.setAttribute('aria-label',tr('Ver como funciona: ','How it works: ')+card.querySelector('h3').textContent);
+    trigger.innerHTML=tr('Ver como funciona','How it works')+' <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16M7 9h4M7 13h3"/></svg>';
     details.before(trigger);
     details.hidden=true;
     trigger.addEventListener('click',()=>{
@@ -124,7 +126,7 @@ document.querySelectorAll('.project-case:not([hidden])').forEach(details=>{
 });
 document.querySelectorAll('a[href="#fluxora-case"],a[href="#knowflow-case"],a[href="#habitquest-case"]').forEach(link=>{link.addEventListener('click',()=>{detailControllers.get(document.querySelector(link.hash))(true);});});
 
-const links=[...document.querySelectorAll('body > header nav a')];
+const links=[...document.querySelectorAll('body > header nav a[href^="#"]')];
 const sections=links.map(link=>document.querySelector(link.hash));
 function updateNavigation(){
   const threshold=document.querySelector('body > header').getBoundingClientRect().height+140;
@@ -147,22 +149,44 @@ copyButton.addEventListener('click',async()=>{
   try {
     await navigator.clipboard.writeText('lucasescouto05@gmail.com');
     copyButton.classList.add('is-copied');
-    copyButton.textContent='✓ E-mail copiado';
+    copyButton.textContent=tr('✓ E-mail copiado','✓ Email copied');
     status.classList.add('copy-announcement');
-    status.textContent='E-mail copiado.';
+    status.textContent=tr('E-mail copiado.','Email copied.');
     copyReset=setTimeout(()=>{
       copyButton.classList.remove('is-copied');
-      copyButton.textContent='Copiar e-mail';
+      copyButton.textContent=tr('Copiar e-mail','Copy email');
       status.textContent='';
     },2800);
   } catch {
     copyButton.classList.remove('is-copied');
-    copyButton.textContent='Copiar e-mail';
+    copyButton.textContent=tr('Copiar e-mail','Copy email');
     status.classList.remove('copy-announcement');
-    status.textContent='Não foi possível copiar. Selecione o e-mail acima para copiar manualmente.';
+    status.textContent=tr('Não foi possível copiar. Selecione o e-mail acima para copiar manualmente.','Could not copy. Select the address above to copy it manually.');
   }
   finally{copyButton.disabled=false;}
 });
 
 const pageHeader=document.querySelector('body > header');
 new ResizeObserver(()=>{document.documentElement.style.scrollPaddingTop=(Math.ceil(pageHeader.getBoundingClientRect().height)+12)+'px';}).observe(pageHeader);
+
+
+const previousScroll = document.documentElement.dataset.localeScroll;
+if (previousScroll !== undefined) {
+  const restoreLocaleScroll = () => scrollTo({top: Number(previousScroll), behavior: 'instant'});
+  requestAnimationFrame(restoreLocaleScroll);
+  if (document.readyState !== 'complete') addEventListener('load', restoreLocaleScroll, {once: true});
+}
+
+// Carry the viewport position once, without navigating to a section anchor.
+document.querySelectorAll('body > header .locale-switch a:not([aria-current])').forEach(link => {
+  link.addEventListener('click', () => {
+    const destination = new URL(link.href);
+    destination.searchParams.set('view', 'portfolio');
+    destination.searchParams.set('at', String(Math.round(scrollY)));
+    if (getComputedStyle(document.querySelector('main > .hero')).display !== 'none') {
+      destination.searchParams.set('hero', '1');
+    }
+    destination.hash = '';
+    link.href = destination.href;
+  });
+});
